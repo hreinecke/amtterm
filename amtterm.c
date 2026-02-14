@@ -71,6 +71,7 @@ static int redir_loop(struct redir *r)
     struct timeval tv;
     int rc, i;
     fd_set set;
+    int esc = 0;
 
     for(;;) {
 	if (r->state == REDIR_CLOSED ||
@@ -103,10 +104,24 @@ static int redir_loop(struct redir *r)
 		fprintf(stderr,"EOF from stdin\n");
 		return -1;
 	    default:
-		if (buf[0] == 0x1d) {
+		if (esc) {
+		    esc = 0;
+		    if (buf[0] == 'q') {
+			if (r->verbose)
+			    fprintf(stderr, "\n" APPNAME ": saw ^], exiting\n");
+			redir_sol_stop(r);
+		    }
+		    if (buf[0] == '#') {
+			if (r->verbose)
+			    fprintf(stderr, "\n" APPNAME ": sending a break\n");
+			redir_sol_send_break(r);
+		    }
+		    break; /* drop the rest */
+		} else if (buf[0] == 0x1d) {
+		    esc = 1;
 		    if (r->verbose)
-			fprintf(stderr, "\n" APPNAME ": saw ^], exiting\n");
-		    redir_sol_stop(r);
+			fprintf(stderr, "\n" APPNAME ": [q] exit [#] send a break\n");
+		    break; /* drop the rest */
 		}
 		for (i = 0; i < rc; i++) {
 		    /* meet BIOS expectations */
