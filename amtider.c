@@ -29,7 +29,9 @@
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/ioctl.h>
+#if defined(__linux__)
 #include <sys/signalfd.h>
+#endif
 #include <sys/mman.h>
 
 #include "redir.h"
@@ -67,10 +69,14 @@ static int redir_loop(struct redir *r)
 {
     struct timeval tv;
     fd_set set;
+#if defined(__linux__)
     sigset_t mask;
-    int max_fd = r->sock, sfd;
+#endif
+    int max_fd = r->sock;
+    int sfd = -1;
     int interval = HEARTBEAT_INTERVAL * 4 / 1000;
 
+#if defined(__linux__)
     sigemptyset(&mask);
     sigaddset(&mask, SIGINT);
     sigaddset(&mask, SIGQUIT);
@@ -84,6 +90,7 @@ static int redir_loop(struct redir *r)
 	perror("signalfd");
 	exit(1);
     }
+#endif
 
 
     for(;;) {
@@ -112,7 +119,7 @@ static int redir_loop(struct redir *r)
 	    if (-1 == redir_data(r))
 		return -1;
 	}
-	if (FD_ISSET(sfd, &set)) {
+	if (sfd >= 0 && FD_ISSET(sfd, &set)) {
 	    close(sfd);
 	    sfd = -1;
 	    if (-1 == redir_ider_stop(r))
