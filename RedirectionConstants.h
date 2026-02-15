@@ -23,6 +23,7 @@
 #define END_SOL_REDIRECTION_REPLY           0x23
 #define SOL_KEEP_ALIVE_PING                 0x24  //Console to Host
 #define SOL_KEEP_ALIVE_PONG                 0x25  //Host to Console
+#define SOL_CONTROLS_TO_HOST                0x27  //Console to host
 #define SOL_DATA_TO_HOST                    0x28  //Console to host
 #define SOL_CONTROLS_FROM_HOST              0x29  //Host to Console
 

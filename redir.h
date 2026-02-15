@@ -134,6 +134,7 @@ int redir_auth(struct redir *r);
 int redir_sol_start(struct redir *r);
 int redir_sol_stop(struct redir *r);
 int redir_sol_send(struct redir *r, unsigned char *buf, int blen);
+int redir_sol_send_break(struct redir *r);
 int redir_sol_recv(struct redir *r);
 int redir_ider_start(struct redir *r);
 int redir_ider_config(struct redir *r);

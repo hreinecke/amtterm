@@ -344,6 +344,18 @@ int redir_sol_send(struct redir *r, unsigned char *buf, int blen)
     return rc;
 }
 
+int redir_sol_send_break(struct redir *r)
+{
+    unsigned char request[] = {
+	SOL_CONTROLS_TO_HOST, 0, 0, 0,
+	0, 0, 0, 0,
+	0, 0,
+	0x04, 0, 0, 0, /* XXX should this 0x04 be BREAK_CONTROL? */
+    };
+
+    return redir_write(r, request, sizeof(request));
+}
+
 int redir_sol_recv(struct redir *r)
 {
     unsigned char msg[64];
